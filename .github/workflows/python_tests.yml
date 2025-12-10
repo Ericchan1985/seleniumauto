@@ -1,0 +1,41 @@
+name: python_tests
+
+on:
+  push:
+    branches:
+      - main  # Change this to your default branch
+  pull_request:
+    branches:
+      - main  # Runs for pull requests targeting the main branch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      chrome:
+        image: selenium/standalone-chrome
+        ports:
+          - 4444:4444
+        options: >-
+          --restart unless-stopped
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.1.14'  # Use your required Python version
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt  # Make sure you have this file in your repo
+
+      - name: Run tests
+        run: |
+          pytest test_login.py  # Adjust path if necessary
+        env:
+          DISPLAY: ':99'  # Optional for headless testing
